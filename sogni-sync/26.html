@@ -179,6 +179,11 @@ p,h1,h2{margin:0}table{border-collapse:separate}td{word-break:normal}a{text-deco
 <!-- SYNC_WEB_ONLY -->
 <script>
 {
+// HTML Preview rewrites external fragment links to point back to this page.
+if (location.hostname === 'htmlpreview.github.io') {
+  document.querySelector('[data-email-content="flash-promotion"]').href =
+    'https://docs.sogni.ai/models/seedance-2-6/#seedance-26-flash-1';
+}
 const clips = document.querySelectorAll('video');
 for (const clip of clips) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
