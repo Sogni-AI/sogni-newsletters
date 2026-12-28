@@ -32,6 +32,9 @@ if (!inPath || !outPath || !campaign) {
 
 let html = fs.readFileSync(inPath, 'utf-8');
 
+// Web-only players and prompt controls have an email-safe fallback in the archive.
+html = html.replace(/<!-- SYNC_WEB_ONLY -->[\s\S]*?<!-- \/SYNC_WEB_ONLY -->/g, '');
+
 // 1) Keep the web archive free of recipient-specific unsubscribe links.
 const unsubSlots = (html.match(/<!-- EMAIL_UNSUBSCRIBE -->/g) || []).length;
 html = html.replace(/<!-- EMAIL_UNSUBSCRIBE -->/g,
@@ -57,13 +60,13 @@ const contentTag = (url) => {
 
 const tagged = [];
 const skipped = new Set();
-html = html.replace(/href="([^"]+)"/g, (m, raw) => {
+html = html.replace(/href="([^"]+)"(?: data-email-content="([a-z0-9_-]+)")?/g, (m, raw, placement) => {
   let url;
   try { url = new URL(raw); } catch { return m; } // relative / template / mailto -> leave alone
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return m;
   if (!qualifies(url.hostname)) { skipped.add(url.hostname); return m; }
   if (/\.(?:avif|gif|jpe?g|png|svg|webp|mp3|mp4|m4a|wav|flac|webm|glb|pdf)$/i.test(url.pathname)) return m;
-  const content = contentTag(url);
+  const content = placement || contentTag(url);
   url.searchParams.set('utm_source', 'newsletter');
   url.searchParams.set('utm_medium', 'email');
   url.searchParams.set('utm_campaign', campaign);
