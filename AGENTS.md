@@ -54,8 +54,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory sogni-sync
 1. Create `sogni-sync/N.html`.
 2. Store media in `sogni-sync/assets/` and localize external images as needed.
 3. Update `sogni-sync/index.html` with the entry and thumbnail.
-4. Check the index, page, media and delivery copy locally.
-5. Run `node --test`, then follow the production steps above after merging.
+4. Check the index, page, media and delivery copy locally. Verify the registered office against the current archive index and privacy policy. Older issues retain their original addresses.
+5. Run `node --test test/*.test.js`, then follow the production steps above after merging.
 
 Use `<!-- SYNC_WEB_ONLY -->…<!-- /SYNC_WEB_ONLY -->` around players, controls and scripts.
 Put linked email fallbacks inside `<!-- SYNC_EMAIL_ONLY … /SYNC_EMAIL_ONLY -->` so browsers skip them.
