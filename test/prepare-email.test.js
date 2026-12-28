@@ -34,6 +34,9 @@ test('Volume 26 email keeps the linked fallbacks and one unsubscribe link', (t) 
   }
   assert.match(email, /Track a snowboarder in red/);
   const links = Array.from(email.matchAll(/<a\b[^>]* href="(https:[^"]+)"/g), m => new URL(m[1]));
+  const film = links.find(url => url.pathname.endsWith('/fresh-powder.mp4'));
+  assert.ok(film.searchParams.get('v'));
+  assert.ok(source.includes('src="assets/26/fresh-powder.mp4' + film.search + '"'));
   const app = links.filter(url => url.searchParams.get('model_id') === 'seedance-2-6-flash');
   assert.deepEqual(app.map(url => url.searchParams.get('utm_content')), ['fresh-powder', 'hero_cta', 'footer_cta']);
   const promo = links.find(url => url.searchParams.get('utm_content') === 'flash-promotion');
