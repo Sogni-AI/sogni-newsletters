@@ -20,6 +20,10 @@ function prepare(t, source) {
 test('Volume 26 email keeps the linked fallbacks and one unsubscribe link', (t) => {
   const source = readFileSync(join(__dirname, '../sogni-sync/26.html'), 'utf8');
   const email = prepare(t, source);
+  for (const copy of [source, email]) {
+    assert.ok(copy.includes('60 Paya Lebar Road, #06-28, Paya Lebar Square<br>Singapore 409051'),
+      'Volume 26 must carry the registered office in both versions');
+  }
   assert.doesNotMatch(email, /<(video|track|button|script|template|source|svg)\b|data-email-content|SYNC_WEB_ONLY|longPrompt/);
   assert.equal(email.split('{{UNSUBSCRIBE_URL}}').length - 1, 1);
   assert.ok(Buffer.byteLength(email) < 102 * 1024);
