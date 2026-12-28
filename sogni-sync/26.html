@@ -73,7 +73,7 @@ p,h1,h2{margin:0}table{border-collapse:separate}td{word-break:normal}a{text-deco
 <table width="100%" role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#1d1d1d"><tr><td align="center">
 <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table width="100%" role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="width:100%;max-width:600px;table-layout:fixed;background:#000;font-family:Inter,Arial,sans-serif;">
-<tr><td class="section-pad" align="right" style="padding:14px 28px 0;font:400 12px/1.6 Inter,Arial,sans-serif;"><a href="https://news.sogni.ai/sogni-sync/26.html" style="color:#aaa;text-decoration:underline;">View in browser &rarr;</a></td></tr>
+<tr><td class="section-pad" align="right" style="padding:14px 28px 0;font:400 12px/1.6 Inter,Arial,sans-serif;"><a href="https://news.sogni.ai/sogni-sync/26.html" style="color:#00ff9d;text-decoration:underline;">Watch both videos in your browser &rarr;</a></td></tr>
 <tr><td id="newsletter-header" class="section-pad" style="padding:22px 28px;">
 <table width="100%" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td align="left" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -178,6 +178,19 @@ p,h1,h2{margin:0}table{border-collapse:separate}td{word-break:normal}a{text-deco
 <!-- SYNC_WEB_ONLY -->
 <script>
 {
+const clips = document.querySelectorAll('video');
+for (const clip of clips) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clip.muted = true;
+    clip.loop = true;
+    clip.autoplay = true;
+  }
+  clip.addEventListener('volumechange', () => {
+    if (!clip.muted) {
+      for (const other of clips) if (other !== clip) other.muted = true;
+    }
+  });
+}
 const copy=document.querySelector('.copyPrompt'), toggle=document.querySelector('.togglePrompt');
 const expanded=document.getElementById('longPrompt'), short=document.querySelector('.promptbox .promptText');
 copy.hidden = toggle.hidden = false;
