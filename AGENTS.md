@@ -63,6 +63,8 @@ Keep blocks separate and use `data-email-content="hero_cta"` on links that need 
 Check the delivery copy with `node prepare-email.js sogni-sync/N.html /tmp/N.send.html sync-vol-N`.
 Keep delivery files outside `sogni-sync/`. Publishing the archive and sending an email are separate operations.
 
+Test new assets locally before upload. A request to a missing production MP4 can cache the archive fallback as HTTP 200 under that URL. Use the same versioned asset URL in the player and the email. After deployment, verify the public content type, bytes and playback.
+
 ### Image Processing System
 The `rewrite-images.js` script:
 - Downloads external images (png, jpg, jpeg, gif) to local `assets/` directory
