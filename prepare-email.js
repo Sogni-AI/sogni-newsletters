@@ -10,11 +10,12 @@
  * time to produce a throwaway N.send.html instead.
  *
  * It prepares the delivery copy:
- *   1) inserts the email-only unsubscribe footer (or converts the legacy
+ *   1) removes SYNC_WEB_ONLY sections, unwraps SYNC_EMAIL_ONLY comments,
+ *      and inserts the email-only unsubscribe footer (or converts the legacy
  *      Resend placeholder) to {{UNSUBSCRIBE_URL}}, substituted per recipient
  *   2) resolves archive-relative assets to their public URLs
  *   3) adds UTM params to Sogni-owned PAGE links only, with utm_content per
- *      destination. Skips news.sogni.ai media assets, all non-sogni hosts
+ *      destination or data-email-content placement. Skips news.sogni.ai, all non-sogni hosts
  *      (social, fonts, stores), mailto/tel, and the unsubscribe link.
  *
  * Usage (write the output OUTSIDE the synced dir — sogni-sync/ is rsynced to
@@ -32,8 +33,21 @@ if (!inPath || !outPath || !campaign) {
 
 let html = fs.readFileSync(inPath, 'utf-8');
 
-// Web-only players and prompt controls have an email-safe fallback in the archive.
-html = html.replace(/<!-- SYNC_WEB_ONLY -->[\s\S]*?<!-- \/SYNC_WEB_ONLY -->/g, '');
+// Comment out email fallbacks so even speculative preloads skip the GIF.
+// Do not nest sections or put HTML comments inside an email-only block.
+// Check pairs first so a missing end cannot swallow the next section.
+const markers = html.match(/\/?SYNC_(?:WEB|EMAIL)_ONLY/g) || [];
+for (let i = 0; i < markers.length; i += 2) {
+  if (markers[i + 1] !== '/' + markers[i]) {
+    throw new Error('Unmatched newsletter marker: ' + markers[i]);
+  }
+}
+html = html
+  .replace(/<!--\s*SYNC_WEB_ONLY\s*-->[\s\S]*?<!--\s*\/SYNC_WEB_ONLY\s*-->/g, '')
+  .replace(/<!--\s*SYNC_EMAIL_ONLY\s+([\s\S]*?)\s+\/SYNC_EMAIL_ONLY\s*-->/g, '$1');
+if (/SYNC_(WEB|EMAIL)_ONLY/.test(html)) {
+  throw new Error('Check for an unmatched SYNC_WEB_ONLY or SYNC_EMAIL_ONLY block');
+}
 
 // 1) Keep the web archive free of recipient-specific unsubscribe links.
 const unsubSlots = (html.match(/<!-- EMAIL_UNSUBSCRIBE -->/g) || []).length;
@@ -60,7 +74,7 @@ const contentTag = (url) => {
 
 const tagged = [];
 const skipped = new Set();
-html = html.replace(/href="([^"]+)"(?: data-email-content="([a-z0-9_-]+)")?/g, (m, raw, placement) => {
+const tagHref = (m, raw, placement) => {
   let url;
   try { url = new URL(raw); } catch { return m; } // relative / template / mailto -> leave alone
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return m;
@@ -73,6 +87,14 @@ html = html.replace(/href="([^"]+)"(?: data-email-content="([a-z0-9_-]+)")?/g, (
   url.searchParams.set('utm_content', content);
   tagged.push(content);
   return `href="${url.toString()}"`;
+};
+
+// Read placement from the same anchor regardless of attribute order. Keep
+// processing standalone hrefs as before for older issues.
+html = html.replace(/<a\b[^>]*>|href="[^"]+"/g, (tag) => {
+  const marker = tag.match(/\sdata-email-content="([a-z0-9_-]+)"/);
+  const clean = marker ? tag.replace(marker[0], '') : tag;
+  return clean.replace(/href="([^"]+)"/g, (m, raw) => tagHref(m, raw, marker?.[1]));
 });
 
 // 4) slim the payload: Gmail clips messages past ~102KB, hiding the footer and
