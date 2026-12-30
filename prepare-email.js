@@ -49,10 +49,10 @@ if (/SYNC_(WEB|EMAIL)_ONLY/.test(html)) {
   throw new Error('Check for an unmatched SYNC_WEB_ONLY or SYNC_EMAIL_ONLY block');
 }
 
-// 1) Keep the web archive free of recipient-specific unsubscribe links.
+// 1) Keep the web archive free of recipient-specific preference/unsubscribe links.
 const unsubSlots = (html.match(/<!-- EMAIL_UNSUBSCRIBE -->/g) || []).length;
 html = html.replace(/<!-- EMAIL_UNSUBSCRIBE -->/g,
-  '<p style="margin:16px 0;color:#a6a6a6;font:12px/20px Arial,sans-serif;text-align:center;"><a href="{{UNSUBSCRIBE_URL}}" style="color:#a6a6a6;text-decoration:underline;">Unsubscribe from Sogni /Sync</a></p>');
+  '<p style="margin:16px 0;color:#a6a6a6;font:12px/20px Arial,sans-serif;text-align:center;"><a href="{{PREFERENCES_URL}}" style="color:#a6a6a6;text-decoration:underline;">Manage email preferences</a> &middot; <a href="{{UNSUBSCRIBE_URL}}" style="color:#a6a6a6;text-decoration:underline;">Unsubscribe from Sogni /Sync</a></p>');
 const unsubBefore = (html.match(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g) || []).length;
 html = html.split('{{{RESEND_UNSUBSCRIBE_URL}}}').join('{{UNSUBSCRIBE_URL}}');
 
