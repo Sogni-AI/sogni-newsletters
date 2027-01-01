@@ -76,7 +76,7 @@ const tagged = [];
 const skipped = new Set();
 const tagHref = (m, raw, placement) => {
   let url;
-  try { url = new URL(raw); } catch { return m; } // relative / template / mailto -> leave alone
+  try { url = new URL(raw.replace(/&amp;/g, '&')); } catch { return m; } // relative / template / mailto -> leave alone
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return m;
   if (!qualifies(url.hostname)) { skipped.add(url.hostname); return m; }
   if (/\.(?:avif|gif|jpe?g|png|svg|webp|mp3|mp4|m4a|wav|flac|webm|glb|pdf)$/i.test(url.pathname)) return m;
