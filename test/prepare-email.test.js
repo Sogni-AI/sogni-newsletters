@@ -42,7 +42,10 @@ test('Volume 26 (2026 Year in Review) email keeps fallbacks, verified footer, an
   assert.deepEqual(watchLinks.map(url => url.searchParams.get('utm_content')),
     ['view_in_browser', 'watch_recap', 'watch_recap_link']);
   const recastCta = links.find(url => url.hostname === 'recast.sogni.ai');
+  assert.equal(recastCta.searchParams.get('view'), 'create');
+  assert.equal(recastCta.searchParams.get('move'), 'tt-7700194484528729345');
   assert.equal(recastCta.searchParams.get('utm_content'), 'recast_cta');
+  assert.doesNotMatch(email, /amp%3B/i);
   for (const link of links) {
     if (link.hostname === 'sogni.ai' || (link.hostname.endsWith('.sogni.ai') && link.hostname !== 'news.sogni.ai')) {
       assert.equal(link.searchParams.get('utm_campaign'), 'sync-vol-26');
@@ -93,10 +96,10 @@ test('Volume 27 (Seedance 2.6 Flash) email keeps linked fallbacks and one unsubs
 
 test('placement follows its link across formatting changes and stays out of other links', (t) => {
   const email = prepare(t, '<!-- SYNC_EMAIL_ONLY <a data-email-content="hero_cta"\n' +
-    '  style="color:green" href="https://app.sogni.ai/video?model_id=flash">Try</a> /SYNC_EMAIL_ONLY -->' +
+    '  style="color:green" href="https://app.sogni.ai/video?view=create&amp;model_id=flash">Try</a> /SYNC_EMAIL_ONLY -->' +
     '<a href="https://app.sogni.ai/video">Video</a>');
-  assert.doesNotMatch(email, /SYNC_EMAIL_ONLY|data-email-content/);
-  assert.match(email, /model_id=flash[^"]*utm_content=hero_cta"/);
+  assert.doesNotMatch(email, /SYNC_EMAIL_ONLY|data-email-content|amp%3B/i);
+  assert.match(email, /view=create&model_id=flash&[^"]*utm_content=hero_cta"/);
   assert.match(email, /utm_content=app-video"/);
 });
 
